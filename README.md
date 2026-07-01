@@ -52,6 +52,6 @@ Here are some ideas to get you started:
 🚧 **Мои задачи на ближайшее время:**
 <!-- TODO-IST:START -->
 * [x] Прокачать свой профиль на Github
-* [ ] Пройти курс по Git на Slurm
-* [ ] Создать свой первый проект на Github       
+* [x] Отдых
+* [x] Relax)       
 <!-- TODO-IST:END -->
