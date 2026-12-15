@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор доходности вкладов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e5799 0%, #207cca 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .calculator-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input[type="number"]:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .checkbox-group {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .checkbox-item input {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-calculate {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-calculate:hover {
+            background: linear-gradient(135deg, #2980b9 0%, #1a252f 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(0, 0, 0, 0.1);
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .result-item {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .calendar-toggle {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #ecf0f1;
+            border: none;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background-color 0.3s;
+        }
+
+        .calendar-toggle:hover {
+            background-color: #dde4e6;
+        }
+
+        .calendar-container {
+            display: none;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        .calendar-container.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .summary {
+            background-color: #e8f4fc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .summary h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .summary p {
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .summary .value {
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .calculator-wrapper {
+                flex-direction: column;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Калькулятор доходности вкладов</h1>
+        <p>Рассчитайте доходность вашего вклада с учетом капитализации и пополнений</p>
+    </header>
+
+    <div class="calculator-wrapper">
+        <div class="input-section">
+            <form id="depositForm">
+                <div class="input-group">
+                    <label for="amount">Сумма вклада, ₽</label>
+                    <input type="text" id="amount" name="amount" value="100000" inputmode="numeric" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="term">Срок вклада, месяцев</label>
+                    <input type="number" id="term" name="term" min="1" max="120" value="12" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="rate">Процентная ставка, % годовых</label>
+                    <input type="number" id="rate" name="rate" min="0.01" max="30" step="0.01" value="15" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="replenishment">Ежемесячное пополнение, ₽</label>
+                    <input type="text" id="replenishment" name="replenishment" value="0" inputmode="numeric">
+                </div>
+
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="capitalization" name="capitalization" value="1" checked>
+                        <label for="capitalization">Начисление процентов с учетом капитализации</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-calculate">Рассчитать</button>
+            </form>
+        </div>
+
+        <div class="result-section">
+            <div class="summary">
+                <h3>Параметры расчёта</h3>
+                <p><span>Сумма вклада:</span> <span class="value" id="summary-amount">0 ₽</span></p>
+                <p><span>Срок:</span> <span class="value" id="summary-term">0 месяцев</span></p>
+                <p><span>Процентная ставка:</span> <span class="value" id="summary-rate">0 %</span></p>
+            </div>
+
+            <div class="results">
+                <div class="result-item">
+                    <div class="result-title">Сумма вклада</div>
+                    <div class="result-value" id="initial-amount">0 ₽</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-title">Доход</div>
+                    <div class="result-value" id="income">0 ₽</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-title">Сумма в конце срока</div>
+                    <div class="result-value" id="total-amount">0 ₽</div>
+                </div>
+            </div>
+
+            <button class="calendar-toggle" onclick="toggleCalendar()">Показать календарь выплат по вкладу</button>
+
+            <div id="calendar" class="calendar-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Период</th>
+                        <th>Проценты за период</th>
+                        <th>Сумма на конец периода</th>
+                    </tr>
+                    </thead>
+                    <tbody id="calendar-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function formatNumber(value) {
+        value = value.replace(/\D/g, '');
+        return value.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function unformatNumber(value) {
+        return parseFloat(value.replace(/\s/g, '')) || 0;
+    }
+
+    function setupNumberInput(id) {
+        const input = document.getElementById(id);
+        input.addEventListener('input', () => {
+            const cursor = input.selectionStart;
+            input.value = formatNumber(input.value);
+            input.setSelectionRange(cursor, cursor);
+        });
+        input.value = formatNumber(input.value);
+    }
+
+    setupNumberInput('amount');
+    setupNumberInput('replenishment');
+
+    function toggleCalendar() {
+        const calendar = document.getElementById('calendar');
+        const button = document.querySelector('.calendar-toggle');
+        calendar.classList.toggle('active');
+        button.textContent = calendar.classList.contains('active')
+            ? 'Скрыть календарь выплат по вкладу'
+            : 'Показать календарь выплат по вкладу';
+    }
+
+    document.getElementById('depositForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        calculateDeposit();
+    });
+
+    function calculateDeposit() {
+        const amount = unformatNumber(document.getElementById('amount').value);
+        const term = parseInt(document.getElementById('term').value) || 0;
+        const rate = parseFloat(document.getElementById('rate').value) || 0;
+        const replenishment = unformatNumber(document.getElementById('replenishment').value);
+        const capitalization = document.getElementById('capitalization').checked;
+
+        document.getElementById('summary-amount').textContent = formatCurrency(amount);
+        document.getElementById('summary-term').textContent = term + ' месяцев';
+        document.getElementById('summary-rate').textContent = rate + ' %';
+
+        document.getElementById('initial-amount').textContent = formatCurrency(amount);
+
+        let currentAmount = amount;
+        let totalInterest = 0;
+        let calendarHTML = '';
+        const monthlyRate = rate / 100 / 12;
+
+        for (let month = 1; month <= term; month++) {
+            if (month > 1 && replenishment > 0) {
+                currentAmount += replenishment;
+            }
+
+            const monthlyInterest = currentAmount * monthlyRate;
+            totalInterest += monthlyInterest;
+
+            if (capitalization) {
+                currentAmount += monthlyInterest;
+            }
+
+            calendarHTML += `
+                <tr>
+                    <td>${month} месяц</td>
+                    <td>${formatCurrency(monthlyInterest)}</td>
+                    <td>${formatCurrency(currentAmount)}</td>
+                </tr>`;
+        }
+
+        if (!capitalization) {
+            currentAmount += totalInterest;
+        }
+
+        document.getElementById('income').textContent = formatCurrency(totalInterest);
+        document.getElementById('total-amount').textContent = formatCurrency(currentAmount);
+        document.getElementById('calendar-body').innerHTML = calendarHTML;
+
+        document.getElementById('calendar').classList.add('active');
+        document.querySelector('.calendar-toggle').textContent = 'Скрыть календарь выплат по вкладу';
+    }
+
+    function formatCurrency(value) {
+        return new Intl.NumberFormat('ru-RU', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(value) + ' ₽';
+    }
+
+    window.onload = function() {
+        calculateDeposit();
+    };
+</script>
+</body>
+</html>
