@@ -2,16 +2,17 @@
 // config.php
 session_start();
 
-// Настройки базы данных
+// Настройки базы данных (Beget)
 define('DB_HOST', 'localhost');
 define('DB_USER', 'g95074s7_noteboo');
 define('DB_PASS', 'g&6Bs4fCVvui');
 define('DB_NAME', 'g95074s7_noteboo');
 
-// Установка часового пояса
 date_default_timezone_set('Europe/Moscow');
 
-// Создаем подключение к базе данных
+$pdo = null;
+$db_error = null;
+
 try {
     $pdo = new PDO(
         "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
@@ -24,11 +25,10 @@ try {
         ]
     );
 } catch (PDOException $e) {
-    die("Ошибка подключения к базе данных: " . $e->getMessage());
+    $db_error = $e->getMessage();
 }
 
-// Функция для безопасного вывода данных
 function escape($data) {
-    return htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string)$data, ENT_QUOTES, 'UTF-8');
 }
 ?>
