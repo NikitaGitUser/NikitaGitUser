@@ -2,25 +2,32 @@
 // index.php
 require_once 'config.php';
 
-// Получаем все заметки
-$stmt = $pdo->query("SELECT * FROM notes ORDER BY is_favorite DESC, updated_at DESC");
-$notes = $stmt->fetchAll();
+$notes = [];
+$categories = [];
+$popular_tags = [];
 
-// Получаем уникальные категории
-$stmt = $pdo->query("SELECT DISTINCT category FROM notes WHERE category IS NOT NULL AND category != ''");
-$categories = $stmt->fetchAll(PDO::FETCH_COLUMN);
+if ($pdo) {
+    try {
+        $stmt = $pdo->query("SELECT * FROM notes ORDER BY is_favorite DESC, updated_at DESC");
+        $notes = $stmt->fetchAll();
 
-// Получаем популярные теги
-$all_tags = [];
-foreach ($notes as $note) {
-    if (!empty($note['tags'])) {
-        $tags = explode(',', $note['tags']);
-        $all_tags = array_merge($all_tags, $tags);
+        $stmt = $pdo->query("SELECT DISTINCT category FROM notes WHERE category IS NOT NULL AND category != ''");
+        $categories = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+        $all_tags = [];
+        foreach ($notes as $note) {
+            if (!empty($note['tags'])) {
+                $tags = explode(',', $note['tags']);
+                $all_tags = array_merge($all_tags, $tags);
+            }
+        }
+        $popular_tags = array_count_values($all_tags);
+        arsort($popular_tags);
+        $popular_tags = array_slice(array_keys($popular_tags), 0, 10);
+    } catch (PDOException $e) {
+        $db_error = $e->getMessage();
     }
 }
-$popular_tags = array_count_values($all_tags);
-arsort($popular_tags);
-$popular_tags = array_slice(array_keys($popular_tags), 0, 10);
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -31,10 +38,50 @@ $popular_tags = array_slice(array_keys($popular_tags), 0, 10);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <style>
+        .db-error {
+            max-width: 640px;
+            margin: 80px auto;
+            padding: 32px;
+            background: #fff5f5;
+            border: 1px solid #feb2b2;
+            border-radius: 12px;
+            color: #c53030;
+            font-family: system-ui, sans-serif;
+            line-height: 1.6;
+        }
+        .db-error h2 { margin-bottom: 12px; font-size: 1.3rem; }
+        .db-error code {
+            display: block;
+            margin-top: 12px;
+            padding: 12px;
+            background: #fff;
+            border-radius: 6px;
+            font-size: 13px;
+            word-break: break-all;
+            color: #742a2a;
+        }
+        .db-error ol { margin: 16px 0 0 20px; }
+        .db-error a { color: #2b6cb0; }
+    </style>
 </head>
 <body>
+<?php if ($db_error): ?>
+<div class="db-error">
+    <h2>Не удалось подключиться к базе данных</h2>
+    <p>Записная книжка требует MySQL. Сейчас соединение не работает.</p>
+    <code><?php echo escape($db_error); ?></code>
+    <p style="margin-top:16px"><strong>Что проверить в панели Beget:</strong></p>
+    <ol>
+        <li>База данных <b>g95074s7_noteboo</b> существует</li>
+        <li>Пользователь <b>g95074s7_noteboo</b> имеет доступ к этой базе</li>
+        <li>Пароль в <code>config.php</code> совпадает с паролем пользователя БД</li>
+        <li>Таблица <b>notes</b> создана (импортируй <code>database.sql</code>, но без строк CREATE DATABASE / USE)</li>
+    </ol>
+    <p style="margin-top:16px"><a href="index.html">← Вернуться на главную</a></p>
+</div>
+<?php else: ?>
 <div class="container">
-    <!-- Шапка -->
     <header class="header">
         <div class="logo">
             <i class="fas fa-book"></i>
@@ -51,7 +98,6 @@ $popular_tags = array_slice(array_keys($popular_tags), 0, 10);
     </header>
 
     <div class="main-content">
-        <!-- Боковая панель -->
         <aside class="sidebar">
             <div class="search-box">
                 <input type="text" id="searchInput" placeholder="Поиск заметок...">
@@ -97,14 +143,13 @@ $popular_tags = array_slice(array_keys($popular_tags), 0, 10);
                 <div class="tags-list">
                     <?php foreach ($popular_tags as $tag): ?>
                         <span class="tag" data-tag="<?php echo trim(escape($tag)); ?>">
-                                <?php echo trim(escape($tag)); ?>
-                            </span>
+                            <?php echo trim(escape($tag)); ?>
+                        </span>
                     <?php endforeach; ?>
                 </div>
             </div>
         </aside>
 
-        <!-- Основное содержимое -->
         <main class="notes-container">
             <div class="notes-header">
                 <h2 id="notesTitle">Все заметки</h2>
@@ -163,14 +208,13 @@ $popular_tags = array_slice(array_keys($popular_tags), 0, 10);
                                 <div class="note-meta">
                                     <?php if (!empty($note['category'])): ?>
                                         <span class="note-category">
-                                                <i class="fas fa-folder"></i> <?php echo escape($note['category']); ?>
-                                            </span>
-                                    <?php endif; ?>
-
-                                    <span class="note-date">
-                                            <i class="far fa-clock"></i> 
-                                            <?php echo date('d.m.Y H:i', strtotime($note['updated_at'])); ?>
+                                            <i class="fas fa-folder"></i> <?php echo escape($note['category']); ?>
                                         </span>
+                                    <?php endif; ?>
+                                    <span class="note-date">
+                                        <i class="far fa-clock"></i>
+                                        <?php echo date('d.m.Y H:i', strtotime($note['updated_at'])); ?>
+                                    </span>
                                 </div>
 
                                 <?php if (!empty($note['tags'])): ?>
@@ -197,7 +241,6 @@ $popular_tags = array_slice(array_keys($popular_tags), 0, 10);
     </div>
 </div>
 
-<!-- Модальное окно для создания/редактирования заметки -->
 <div id="noteModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
@@ -225,7 +268,7 @@ $popular_tags = array_slice(array_keys($popular_tags), 0, 10);
                     <datalist id="categoriesList">
                         <?php foreach ($categories as $category): ?>
                         <option value="<?php echo escape($category); ?>">
-                            <?php endforeach; ?>
+                        <?php endforeach; ?>
                     </datalist>
                 </div>
 
@@ -267,9 +310,8 @@ $popular_tags = array_slice(array_keys($popular_tags), 0, 10);
     </div>
 </div>
 
-<!-- Подключение jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<!-- Подключение нашего JS файла -->
 <script src="js/script.js"></script>
+<?php endif; ?>
 </body>
 </html>
