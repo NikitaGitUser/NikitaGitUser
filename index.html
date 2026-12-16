@@ -21,13 +21,11 @@
             --green-soft: rgba(34, 197, 94, 0.15);
             --purple: #a78bfa;
             --purple-soft: rgba(167, 139, 250, 0.15);
+            --orange: #fb923c;
+            --orange-soft: rgba(251, 146, 60, 0.15);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -71,7 +69,7 @@
             position: relative;
             z-index: 1;
             width: 100%;
-            max-width: 900px;
+            max-width: 960px;
             text-align: center;
         }
 
@@ -118,7 +116,7 @@
 
         .cards {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 24px;
         }
 
@@ -152,19 +150,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
             margin-bottom: 24px;
         }
 
-        .card-notes .card-icon {
-            background: var(--accent-soft);
-            color: var(--accent);
-        }
-
-        .card-calc .card-icon {
-            background: var(--purple-soft);
-            color: var(--purple);
-        }
+        .card-notes .card-icon { background: var(--accent-soft); color: var(--accent); }
+        .card-calc .card-icon { background: var(--purple-soft); color: var(--purple); }
+        .card-race .card-icon { background: var(--orange-soft); color: var(--orange); }
 
         .card h2 {
             font-size: 1.35rem;
@@ -187,16 +178,11 @@
             gap: 8px;
             font-size: 0.9rem;
             font-weight: 500;
-            color: var(--text);
         }
 
-        .card-notes .card-footer {
-            color: var(--accent);
-        }
-
-        .card-calc .card-footer {
-            color: var(--purple);
-        }
+        .card-notes .card-footer { color: var(--accent); }
+        .card-calc .card-footer { color: var(--purple); }
+        .card-race .card-footer { color: var(--orange); }
 
         .card-footer svg {
             width: 16px;
@@ -204,9 +190,7 @@
             transition: transform 0.2s ease;
         }
 
-        .card:hover .card-footer svg {
-            transform: translateX(4px);
-        }
+        .card:hover .card-footer svg { transform: translateX(4px); }
 
         footer {
             margin-top: 64px;
@@ -216,18 +200,9 @@
         }
 
         @media (max-width: 600px) {
-            body {
-                padding: 32px 16px;
-            }
-
-            .subtitle {
-                margin-bottom: 40px;
-            }
-
-            .card {
-                padding: 28px 22px;
-                min-height: auto;
-            }
+            body { padding: 32px 16px; }
+            .subtitle { margin-bottom: 40px; }
+            .card { padding: 28px 22px; min-height: auto; }
         }
     </style>
 </head>
@@ -281,6 +256,26 @@
                 <p>Рассчитайте доходность депозита с капитализацией, пополнениями и календарём выплат.</p>
                 <div class="card-footer">
                     Открыть
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </div>
+            </a>
+
+            <a href="race/index.html" class="card card-race">
+                <div class="card-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 17h14v-5l-2-4H7l-2 4v5z"></path>
+                        <circle cx="7.5" cy="17.5" r="1.5"></circle>
+                        <circle cx="16.5" cy="17.5" r="1.5"></circle>
+                        <path d="M5 12h14"></path>
+                    </svg>
+                </div>
+                <h2>Neon Drift</h2>
+                <p>Аркадная гонка в духе Horizon Chase: этапы, погода, ландшафты. Можно играть с телефона.</p>
+                <div class="card-footer">
+                    Играть
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                         <polyline points="12 5 19 12 12 19"></polyline>
