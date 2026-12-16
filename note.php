@@ -79,8 +79,8 @@ if ($pdo && !$db_error) {
     <code><?php echo escape($db_error); ?></code>
     <p style="margin-top:16px"><strong>Что проверить в панели Beget:</strong></p>
     <ol>
-        <li>База <b>g95074s7_noteboo</b> существует</li>
-        <li>Пользователь <b>g95074s7_noteboo</b> привязан к этой базе</li>
+        <li>База <b>g95074s7_adm</b> существует</li>
+        <li>Пользователь <b>g95074s7_adm</b> имеет доступ к этой базе</li>
         <li>Пароль в <code>config.php</code> совпадает с паролем пользователя БД</li>
         <li>Таблица <b>notes</b> создана — импортируй <code>database.sql</code> в phpMyAdmin</li>
     </ol>
