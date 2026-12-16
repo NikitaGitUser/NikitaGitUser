@@ -11,7 +11,7 @@ if (session_status() === PHP_SESSION_NONE) {
 define('DB_HOST', 'localhost');
 define('DB_USER', 'g95074s7_adm');
 define('DB_PASS', 'JJf&9OZPCS8y');
-define('DB_NAME', 'g95074s7_noteboo');
+define('DB_NAME', 'g95074s7_adm');
 
 date_default_timezone_set('Europe/Moscow');
 
