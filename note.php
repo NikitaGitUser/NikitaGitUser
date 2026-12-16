@@ -1,18 +1,22 @@
 <?php
 // note.php — записная книжка
-require_once 'config.php';
+require_once __DIR__ . '/config.php';
+
+if (!isset($db_error)) {
+    $db_error = null;
+}
 
 $notes = [];
 $categories = [];
 $popular_tags = [];
 
-if ($pdo) {
+if ($pdo && !$db_error) {
     try {
         $stmt = $pdo->query("SELECT * FROM notes ORDER BY is_favorite DESC, updated_at DESC");
-        $notes = $stmt->fetchAll();
+        $notes = $stmt ? $stmt->fetchAll() : [];
 
         $stmt = $pdo->query("SELECT DISTINCT category FROM notes WHERE category IS NOT NULL AND category != ''");
-        $categories = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        $categories = $stmt ? $stmt->fetchAll(PDO::FETCH_COLUMN) : [];
 
         $all_tags = [];
         foreach ($notes as $note) {
@@ -21,10 +25,12 @@ if ($pdo) {
                 $all_tags = array_merge($all_tags, $tags);
             }
         }
-        $popular_tags = array_count_values($all_tags);
-        arsort($popular_tags);
-        $popular_tags = array_slice(array_keys($popular_tags), 0, 10);
-    } catch (PDOException $e) {
+        if ($all_tags) {
+            $popular_tags = array_count_values($all_tags);
+            arsort($popular_tags);
+            $popular_tags = array_slice(array_keys($popular_tags), 0, 10);
+        }
+    } catch (Throwable $e) {
         $db_error = $e->getMessage();
     }
 }
@@ -68,17 +74,20 @@ if ($pdo) {
 <body>
 <?php if ($db_error): ?>
 <div class="db-error">
-    <h2>Не удалось подключиться к базе данных</h2>
-    <p>Записная книжка требует MySQL. Сейчас соединение не работает.</p>
+    <h2>Проблема с базой данных</h2>
+    <p>Записная книжка не может работать без MySQL.</p>
     <code><?php echo escape($db_error); ?></code>
     <p style="margin-top:16px"><strong>Что проверить в панели Beget:</strong></p>
     <ol>
-        <li>База данных <b>g95074s7_noteboo</b> существует</li>
-        <li>Пользователь <b>g95074s7_noteboo</b> имеет доступ к этой базе</li>
+        <li>База <b>g95074s7_noteboo</b> существует</li>
+        <li>Пользователь <b>g95074s7_noteboo</b> привязан к этой базе</li>
         <li>Пароль в <code>config.php</code> совпадает с паролем пользователя БД</li>
-        <li>Таблица <b>notes</b> создана (импортируй <code>database.sql</code>)</li>
+        <li>Таблица <b>notes</b> создана — импортируй <code>database.sql</code> в phpMyAdmin</li>
     </ol>
-    <p style="margin-top:16px"><a href="index.html">← Вернуться на главную</a></p>
+    <p style="margin-top:16px">
+        <a href="db_test.php">Открыть тест БД</a> ·
+        <a href="index.html">На главную</a>
+    </p>
 </div>
 <?php else: ?>
 <div class="container">
@@ -107,15 +116,9 @@ if ($pdo) {
             <div class="filter-section">
                 <h3><i class="fas fa-filter"></i> Фильтры</h3>
                 <div class="filter-options">
-                    <button class="filter-btn active" data-filter="all">
-                        <i class="fas fa-list"></i> Все заметки
-                    </button>
-                    <button class="filter-btn" data-filter="favorite">
-                        <i class="fas fa-star"></i> Избранное
-                    </button>
-                    <button class="filter-btn" data-filter="recent">
-                        <i class="fas fa-clock"></i> Недавние
-                    </button>
+                    <button class="filter-btn active" data-filter="all"><i class="fas fa-list"></i> Все заметки</button>
+                    <button class="filter-btn" data-filter="favorite"><i class="fas fa-star"></i> Избранное</button>
+                    <button class="filter-btn" data-filter="recent"><i class="fas fa-clock"></i> Недавние</button>
                 </div>
             </div>
 
@@ -127,9 +130,12 @@ if ($pdo) {
                     </button>
                     <?php foreach ($categories as $category): ?>
                         <?php
-                        $stmt = $pdo->prepare("SELECT COUNT(*) FROM notes WHERE category = ?");
-                        $stmt->execute([$category]);
-                        $count = $stmt->fetchColumn();
+                        $count = 0;
+                        try {
+                            $stmt = $pdo->prepare("SELECT COUNT(*) FROM notes WHERE category = ?");
+                            $stmt->execute([$category]);
+                            $count = (int) $stmt->fetchColumn();
+                        } catch (Throwable $e) {}
                         ?>
                         <button class="category-btn" data-category="<?php echo escape($category); ?>">
                             <?php echo escape($category); ?> <span><?php echo $count; ?></span>
@@ -154,12 +160,8 @@ if ($pdo) {
             <div class="notes-header">
                 <h2 id="notesTitle">Все заметки</h2>
                 <div class="view-options">
-                    <button class="view-btn active" data-view="grid">
-                        <i class="fas fa-th-large"></i>
-                    </button>
-                    <button class="view-btn" data-view="list">
-                        <i class="fas fa-list"></i>
-                    </button>
+                    <button class="view-btn active" data-view="grid"><i class="fas fa-th-large"></i></button>
+                    <button class="view-btn" data-view="list"><i class="fas fa-list"></i></button>
                 </div>
             </div>
 
@@ -176,60 +178,48 @@ if ($pdo) {
                 <?php else: ?>
                     <?php foreach ($notes as $note): ?>
                         <div class="note-card"
-                             data-id="<?php echo $note['id']; ?>"
+                             data-id="<?php echo (int) $note['id']; ?>"
                              data-category="<?php echo escape($note['category'] ?? ''); ?>"
                              data-tags="<?php echo escape($note['tags'] ?? ''); ?>"
-                             data-favorite="<?php echo $note['is_favorite']; ?>"
-                             style="background-color: <?php echo escape($note['color']); ?>">
+                             data-favorite="<?php echo (int) $note['is_favorite']; ?>"
+                             style="background-color: <?php echo escape($note['color'] ?? '#ffffff'); ?>">
                             <div class="note-header">
                                 <h3 class="note-title"><?php echo escape($note['title']); ?></h3>
                                 <div class="note-actions">
-                                    <button class="action-btn favorite-btn <?php echo $note['is_favorite'] ? 'favorited' : ''; ?>"
-                                            data-id="<?php echo $note['id']; ?>">
+                                    <button class="action-btn favorite-btn <?php echo !empty($note['is_favorite']) ? 'favorited' : ''; ?>" data-id="<?php echo (int) $note['id']; ?>">
                                         <i class="fas fa-star"></i>
                                     </button>
-                                    <button class="action-btn edit-btn" data-id="<?php echo $note['id']; ?>">
+                                    <button class="action-btn edit-btn" data-id="<?php echo (int) $note['id']; ?>">
                                         <i class="fas fa-edit"></i>
                                     </button>
-                                    <button class="action-btn delete-btn" data-id="<?php echo $note['id']; ?>">
+                                    <button class="action-btn delete-btn" data-id="<?php echo (int) $note['id']; ?>">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </div>
                             </div>
-
                             <div class="note-content">
-                                <?php echo nl2br(escape(substr($note['content'], 0, 200))); ?>
-                                <?php if (strlen($note['content']) > 200): ?>
-                                    <span class="read-more">...</span>
-                                <?php endif; ?>
+                                <?php
+                                $content = (string) ($note['content'] ?? '');
+                                echo nl2br(escape(mb_substr($content, 0, 200)));
+                                if (mb_strlen($content) > 200) echo '<span class="read-more">...</span>';
+                                ?>
                             </div>
-
                             <div class="note-footer">
                                 <div class="note-meta">
                                     <?php if (!empty($note['category'])): ?>
-                                        <span class="note-category">
-                                            <i class="fas fa-folder"></i> <?php echo escape($note['category']); ?>
-                                        </span>
+                                        <span class="note-category"><i class="fas fa-folder"></i> <?php echo escape($note['category']); ?></span>
                                     <?php endif; ?>
                                     <span class="note-date">
                                         <i class="far fa-clock"></i>
-                                        <?php echo date('d.m.Y H:i', strtotime($note['updated_at'])); ?>
+                                        <?php echo !empty($note['updated_at']) ? date('d.m.Y H:i', strtotime($note['updated_at'])) : ''; ?>
                                     </span>
                                 </div>
-
                                 <?php if (!empty($note['tags'])): ?>
                                     <div class="note-tags">
-                                        <?php
-                                        $tags = explode(',', $note['tags']);
-                                        foreach ($tags as $tag):
-                                            $tag = trim($tag);
-                                            if (!empty($tag)):
-                                                ?>
-                                                <span class="note-tag"><?php echo escape($tag); ?></span>
-                                            <?php
-                                            endif;
-                                        endforeach;
-                                        ?>
+                                        <?php foreach (explode(',', $note['tags']) as $tag): ?>
+                                            <?php $tag = trim($tag); if ($tag === '') continue; ?>
+                                            <span class="note-tag"><?php echo escape($tag); ?></span>
+                                        <?php endforeach; ?>
                                     </div>
                                 <?php endif; ?>
                             </div>
@@ -247,20 +237,16 @@ if ($pdo) {
             <h2 id="modalTitle">Новая заметка</h2>
             <button class="close-modal">&times;</button>
         </div>
-
         <form id="noteForm">
             <input type="hidden" id="noteId">
-
             <div class="form-group">
                 <label for="noteTitle">Заголовок</label>
                 <input type="text" id="noteTitle" name="title" required maxlength="255" placeholder="Введите заголовок заметки">
             </div>
-
             <div class="form-group">
                 <label for="noteContent">Содержимое</label>
                 <textarea id="noteContent" name="content" rows="10" required placeholder="Введите текст заметки..."></textarea>
             </div>
-
             <div class="form-row">
                 <div class="form-group">
                     <label for="noteCategory">Категория</label>
@@ -271,13 +257,11 @@ if ($pdo) {
                         <?php endforeach; ?>
                     </datalist>
                 </div>
-
                 <div class="form-group">
                     <label for="noteTags">Теги (через запятую)</label>
                     <input type="text" id="noteTags" name="tags" placeholder="работа, важное, идеи">
                 </div>
             </div>
-
             <div class="form-row">
                 <div class="form-group">
                     <label for="noteColor">Цвет заметки</label>
@@ -293,7 +277,6 @@ if ($pdo) {
                         </div>
                     </div>
                 </div>
-
                 <div class="form-group">
                     <div class="checkbox-group">
                         <input type="checkbox" id="noteFavorite" name="is_favorite">
@@ -301,7 +284,6 @@ if ($pdo) {
                     </div>
                 </div>
             </div>
-
             <div class="form-actions">
                 <button type="button" class="btn btn-secondary close-modal">Отмена</button>
                 <button type="submit" class="btn btn-primary" id="saveNoteBtn">Сохранить заметку</button>
