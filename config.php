@@ -9,8 +9,8 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Настройки базы данных (Beget)
 define('DB_HOST', 'localhost');
-define('DB_USER', 'g95074s7_noteboo');
-define('DB_PASS', 'g&6Bs4fCVvui');
+define('DB_USER', 'g95074s7_adm');
+define('DB_PASS', 'JJf&9OZPCS8y');
 define('DB_NAME', 'g95074s7_noteboo');
 
 date_default_timezone_set('Europe/Moscow');
