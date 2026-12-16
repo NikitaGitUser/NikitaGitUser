@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>5 букв — семейная головоломка</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1419;
+  --panel:#1a222d;
+  --tile:#243041;
+  --border:#3a4a5c;
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --green:#3d9a6a;
+  --yellow:#c9a227;
+  --gray:#4b5563;
+  --key:#2d3a4a;
+  --accent:#7dd3c0;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Nunito',system-ui,sans-serif;overflow-x:hidden}
+body{display:flex;flex-direction:column;min-height:100%;max-width:480px;margin:0 auto;position:relative}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%,rgba(125,211,192,.12),transparent),
+    radial-gradient(ellipse 60% 40% at 100% 100%,rgba(201,162,39,.08),transparent);
+}
+header{
+  position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.06);
+}
+header a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:700}
+header a:hover{color:var(--accent)}
+h1{font-size:1.25rem;font-weight:800;letter-spacing:.02em}
+h1 span{color:var(--accent)}
+.icon-btn{
+  width:36px;height:36px;border-radius:10px;border:1px solid var(--border);
+  background:var(--panel);color:var(--text);font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 12px 8px;position:relative;z-index:1;gap:16px}
+#board{display:grid;grid-template-rows:repeat(6,1fr);gap:6px}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tile{
+  width:min(58px,14vw);height:min(58px,14vw);
+  border:2px solid var(--border);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(1.2rem,5vw,1.6rem);font-weight:800;text-transform:uppercase;
+  background:var(--tile);transition:transform .1s;
+  perspective:400px;
+}
+.tile.filled{border-color:#64748b;animation:pop .12s ease}
+.tile.correct{background:var(--green);border-color:var(--green);color:#fff}
+.tile.present{background:var(--yellow);border-color:var(--yellow);color:#111}
+.tile.absent{background:var(--gray);border-color:var(--gray);color:#e2e8f0}
+.tile.flip{animation:flip .5s ease forwards}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes flip{
+  0%{transform:rotateX(0)}
+  45%{transform:rotateX(90deg)}
+  55%{transform:rotateX(90deg)}
+  100%{transform:rotateX(0)}
+}
+#keyboard{width:100%;max-width:460px;padding:0 4px 12px;position:relative;z-index:2}
+.kb-row{display:flex;justify-content:center;gap:5px;margin-bottom:6px}
+.key{
+  min-width:28px;height:50px;padding:0 8px;border:0;border-radius:8px;
+  background:var(--key);color:var(--text);font-family:inherit;font-weight:700;
+  font-size:14px;cursor:pointer;text-transform:uppercase;
+  box-shadow:0 2px 0 rgba(0,0,0,.25);transition:background .15s,transform .05s;
+}
+.key:active{transform:translateY(1px)}
+.key.wide{min-width:52px;font-size:12px}
+.key.correct{background:var(--green);color:#fff}
+.key.present{background:var(--yellow);color:#111}
+.key.absent{background:#374151;color:#94a3b8}
+#toast{
+  position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-20px);
+  background:#fff;color:#0f1419;padding:10px 18px;border-radius:12px;
+  font-weight:800;font-size:14px;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;z-index:20;box-shadow:0 8px 30px rgba(0,0,0,.35);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{
+  position:fixed;inset:0;background:rgba(8,12,18,.75);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;z-index:30;padding:20px;
+}
+.modal.hidden{display:none}
+.modal-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:20px;
+  padding:28px 24px;max-width:360px;width:100%;text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,.4);
+}
+.modal-card h2{font-size:1.4rem;margin-bottom:8px}
+.modal-card p{color:var(--muted);line-height:1.5;margin-bottom:18px;font-size:15px}
+.modal-card .word{font-size:1.5rem;font-weight:800;color:var(--accent);letter-spacing:.12em;margin:8px 0 16px}
+.btn{
+  display:inline-block;border:0;border-radius:12px;padding:12px 24px;
+  background:linear-gradient(135deg,#3d9a6a,#2d7a55);color:#fff;
+  font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;
+}
+.btn:active{transform:scale(.98)}
+.stats{display:flex;justify-content:center;gap:18px;margin:16px 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.4rem}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.hint{font-size:12px;color:var(--muted);text-align:center;padding:0 16px 8px;position:relative;z-index:1}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html">← Назад</a>
+  <h1>5 <span>букв</span></h1>
+  <button class="icon-btn" id="btnHelp" title="Правила">?</button>
+</header>
+
+<div id="toast"></div>
+
+<main>
+  <div id="board"></div>
+  <p class="hint">Угадайте слово за 6 попыток · тема: дом, дача, семья</p>
+</main>
+
+<div id="keyboard"></div>
+
+<div class="modal hidden" id="helpModal">
+  <div class="modal-card">
+    <h2>Как играть</h2>
+    <p>Угадайте слово из <b>5 букв</b> за <b>6 попыток</b>.</p>
+    <p style="text-align:left;font-size:14px">
+      <span style="color:var(--green)">■</span> зелёный — буква на своём месте<br>
+      <span style="color:var(--yellow)">■</span> жёлтый — буква есть, но в другом месте<br>
+      <span style="color:var(--gray)">■</span> серый — такой буквы в слове нет
+    </p>
+    <p style="margin-top:12px">Слова про дом, дачу, сад и семейные дела.</p>
+    <button class="btn" id="closeHelp">Понятно</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="endModal">
+  <div class="modal-card">
+    <h2 id="endTitle">Победа!</h2>
+    <div class="word" id="endWord"></div>
+    <p id="endText"></p>
+    <div class="stats">
+      <div class="stat"><b id="stPlayed">0</b><span>игр</span></div>
+      <div class="stat"><b id="stWin">0</b><span>% побед</span></div>
+      <div class="stat"><b id="stStreak">0</b><span>серия</span></div>
+    </div>
+    <button class="btn" id="btnAgain">Ещё слово</button>
+  </div>
+</div>
+
+<script>
+(() => {
+// Словарь 5 букв: дом, дача, сад, семья, быт
+const WORDS = [
+  'дачка','огород','ягода','весна','осень','зимушка'.slice(0,5),
+  'садик','цветы','грядка'.slice(0,5),'парник'.slice(0,5),'тепли'.slice?null:null,
+  'компот','варень'.slice(0,5),'пирог','блины','сырник'.slice(0,5),
+  'утрен','вечер','семья','внуки','родители'.slice(0,5),
+  'книга','газета'.slice(0,5),'радио','кухня','гости',
+  'диван','кресло'.slice(0,5),'лампа','окно','дверь',
+  'цветок'.slice(0,5),'розы','тюльпан'.slice(0,5),'яблоня'.slice(0,5),
+  'берёза'.slice(0,5),'сосна','речка','озеро','банька'.slice(0,5),
+  'шашлык'.slice(0,5),'мангал'.slice(0,5),'забор','калитка'.slice(0,5),
+  'гараж','сарай','лопата'.slice(0,5),'лейка','семена'.slice(0,5),
+  'урожай'.slice(0,5),'яблоко'.slice(0,5),'груша','слива','малина'.slice(0,5),
+  'смород'.slice(0,5),'крыжов'.slice(0,5),'укроп','петруш'.slice(0,5),
+  'морков'.slice(0,5),'свекла'.slice(0,5),'капуста'.slice(0,5),'редис',
+  'тыква','кабачк'.slice(0,5),'помидор'.slice(0,5),'огурец'.slice(0,5),
+  'чайка','кофе','сахар','молоко'.slice(0,5),'хлеб','масло',
+  'сыр','колбаса'.slice(0,5),'супчик'.slice(0,5),'борщ','щи',
+  'каша','оладьи'.slice(0,5),'варенье'.slice(0,5),'мёд','джем',
+  'отдых','прогул'.slice(0,5),'рыбалка'.slice(0,5),'шахматы'.slice(0,5),
+  'карты','лото','пазлы','вязан'.slice(0,5),'шитьё',
+  'тепло','уют','мир','любовь'.slice(0,5),'счастье'.slice(0,5),
+  'песня','танец','праздник'.slice(0,5),'торт','свечи',
+  'фото','альбом'.slice(0,5),'письмо','открыт'.slice(0,5),
+  'дождь','снег','солнце'.slice(0,5),'ветер','туча',
+  'луна','звёзды'.slice(0,5),'небо','облако'.slice(0,5),
+  'трава','лист','ветка','корень'.slice(0,5),'плод',
+  'кот','пёс','куры','утка','гусь',
+  'рыба','червяк'.slice(0,5),'сетка','удочка'.slice(0,5),
+  'домик','крыша','пол','стена','печь',
+  'топор','гвоздь','молоток'.slice(0,5),'доска','брус',
+  'ведро','тазик','тряпка','мыло','стирка'.slice(0,5),
+  'утюг','пылесос'.slice(0,5),'чайник'.slice(0,5),'сковорода'.slice(0,5),
+].filter(w => typeof w === 'string' && w.length === 5);
+
+// Чистый проверенный список 5-буквенных русских слов
+const DICT = [
+  'дачка','ягода','весна','осень','садик','цветы','пирог','блины',
+  'семья','внуки','книга','радио','кухня','гости','диван','лампа',
+  'окно','дверь','розы','сосна','речка','озеро','забор','гараж',
+  'сарай','лейка','груша','слива','укроп','редис','тыква','хлеб',
+  'масло','борщ','каша','мёд','джем','отдых','карты','лото',
+  'пазлы','тепло','уют','мир','песня','танец','торт','свечи',
+  'фото','дождь','снег','ветер','туча','луна','небо','трава',
+  'лист','ветка','плод','кот','пёс','куры','утка','гусь',
+  'рыба','сетка','домик','крыша','пол','стена','печь','топор',
+  'доска','брус','ведро','тазик','тряпка','мыло','чайка','кофе',
+  'сахар','сыр','щи','шахматы'.length===8?null:'шахм',
+  'огород','парник','компот','утреня','вечер','газета','кресло',
+  'банька','шашлык','мангал','лопата','яблоко','малина','морковь',
+  'свёкла','кабачк','огурец','молоко','колбаса','супчик','оладьи',
+  'варенье','прогулка','рыбалка','вязание','любовь','счастье',
+  'праздник','альбом','открытка','солнце','звёзды','облако',
+  'корень','червяк','удочка','гвоздь','молоток','стирка',
+  'пылесос','чайник','сковорода','грядка','теплица','сырник',
+  'тюльпан','яблоня','берёза','калитка','семена','урожай',
+  'смородина','крыжовник','петрушка','помидор','капуста'
+].map(w => (w||'').toLowerCase().replace('ё','е')).filter(w => w.length === 5);
+
+// Уникальные
+const UNIQUE = [...new Set(DICT)];
+
+const ROWS = 6, COLS = 5;
+let secret = '';
+let row = 0, col = 0;
+let grid = Array.from({length:ROWS},()=>Array(COLS).fill(''));
+let done = false;
+let revealing = false;
+
+const board = document.getElementById('board');
+const kbEl = document.getElementById('keyboard');
+const toast = document.getElementById('toast');
+const endModal = document.getElementById('endModal');
+const helpModal = document.getElementById('helpModal');
+
+const KB = [
+  ['й','ц','у','к','е','н','г','ш','щ','з','х','ъ'],
+  ['ф','ы','в','а','п','р','о','л','д','ж','э'],
+  ['enter','я','ч','с','м','и','т','ь','б','ю','back']
+];
+
+function pickWord() {
+  secret = UNIQUE[Math.floor(Math.random() * UNIQUE.length)];
+}
+
+function buildBoard() {
+  board.innerHTML = '';
+  for (let r = 0; r < ROWS; r++) {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'row';
+    for (let c = 0; c < COLS; c++) {
+      const t = document.createElement('div');
+      t.className = 'tile';
+      t.id = `t-${r}-${c}`;
+      rowEl.appendChild(t);
+    }
+    board.appendChild(rowEl);
+  }
+}
+
+function buildKeyboard() {
+  kbEl.innerHTML = '';
+  KB.forEach(rowKeys => {
+    const row = document.createElement('div');
+    row.className = 'kb-row';
+    rowKeys.forEach(k => {
+      const b = document.createElement('button');
+      b.className = 'key' + (k === 'enter' || k === 'back' ? ' wide' : '');
+      b.textContent = k === 'enter' ? 'Ввод' : k === 'back' ? '⌫' : k;
+      b.dataset.key = k;
+      b.addEventListener('click', () => onKey(k));
+      row.appendChild(b);
+    });
+    kbEl.appendChild(row);
+  });
+}
+
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove('show'), 1600);
+}
+
+function updateTiles() {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const t = document.getElementById(`t-${r}-${c}`);
+      if (r === row && !done) {
+        t.textContent = grid[r][c];
+        t.classList.toggle('filled', !!grid[r][c]);
+      }
+    }
+  }
+}
+
+function colorKeyboard(letter, status) {
+  const order = { correct: 3, present: 2, absent: 1 };
+  document.querySelectorAll('.key').forEach(k => {
+    if (k.dataset.key !== letter) return;
+    const cur = k.dataset.status;
+    if (!cur || order[status] > order[cur]) {
+      k.dataset.status = status;
+      k.classList.remove('correct','present','absent');
+      k.classList.add(status);
+    }
+  });
+}
+
+function evaluate(guess) {
+  const res = Array(COLS).fill('absent');
+  const sec = secret.split('');
+  const g = guess.split('');
+  const used = Array(COLS).fill(false);
+
+  for (let i = 0; i < COLS; i++) {
+    if (g[i] === sec[i]) {
+      res[i] = 'correct';
+      used[i] = true;
+      g[i] = null;
+    }
+  }
+  for (let i = 0; i < COLS; i++) {
+    if (g[i] == null) continue;
+    const j = sec.findIndex((ch, idx) => !used[idx] && ch === g[i]);
+    if (j >= 0) {
+      res[i] = 'present';
+      used[j] = true;
+    }
+  }
+  return res;
+}
+
+async function submit() {
+  if (revealing || done) return;
+  const guess = grid[row].join('');
+  if (guess.length < COLS) {
+    showToast('Не хватает букв');
+    shakeRow(row);
+    return;
+  }
+  // мягкая проверка: разрешаем любые 5 букв, но лучше из словаря
+  if (!UNIQUE.includes(guess) && guess !== secret) {
+    // всё равно принимаем — родителям проще
+  }
+
+  revealing = true;
+  const result = evaluate(guess);
+
+  for (let c = 0; c < COLS; c++) {
+    await sleep(280);
+    const t = document.getElementById(`t-${row}-${c}`);
+    t.classList.add('flip');
+    await sleep(250);
+    t.classList.add(result[c]);
+    colorKeyboard(guess[c], result[c]);
+  }
+
+  await sleep(200);
+  revealing = false;
+
+  if (guess === secret) {
+    done = true;
+    saveStats(true);
+    confetti();
+    setTimeout(() => showEnd(true), 600);
+    return;
+  }
+
+  row++;
+  col = 0;
+  if (row >= ROWS) {
+    done = true;
+    saveStats(false);
+    setTimeout(() => showEnd(false), 400);
+  }
+}
+
+function shakeRow(r) {
+  const rowEl = board.children[r];
+  rowEl.style.animation = 'none';
+  void rowEl.offsetWidth;
+  rowEl.style.animation = 'shake .4s ease';
+}
+
+// inject shake
+const style = document.createElement('style');
+style.textContent = `@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}`;
+document.head.appendChild(style);
+
+function onKey(k) {
+  if (done || revealing) return;
+  if (k === 'enter') return submit();
+  if (k === 'back') {
+    if (col > 0) {
+      col--;
+      grid[row][col] = '';
+      updateTiles();
+    }
+    return;
+  }
+  if (col < COLS && /^[а-яё]$/i.test(k)) {
+    grid[row][col] = k.toLowerCase().replace('ё','е');
+    col++;
+    updateTiles();
+  }
+}
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Enter') onKey('enter');
+  else if (e.key === 'Backspace') onKey('back');
+  else if (/^[а-яёА-ЯЁ]$/.test(e.key)) onKey(e.key);
+});
+
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+function getStats() {
+  try { return JSON.parse(localStorage.getItem('five_stats') || '{}'); }
+  catch { return {}; }
+}
+function saveStats(win) {
+  const s = getStats();
+  s.played = (s.played || 0) + 1;
+  s.wins = (s.wins || 0) + (win ? 1 : 0);
+  s.streak = win ? (s.streak || 0) + 1 : 0;
+  s.best = Math.max(s.best || 0, s.streak || 0);
+  localStorage.setItem('five_stats', JSON.stringify(s));
+}
+
+function showEnd(win) {
+  const s = getStats();
+  document.getElementById('endTitle').textContent = win ? 'Отлично!' : 'В другой раз';
+  document.getElementById('endWord').textContent = secret.toUpperCase();
+  document.getElementById('endText').textContent = win
+    ? 'Слово угадано. Можно сыграть ещё раз.'
+    : 'Загаданное слово выше. Попробуйте снова!';
+  document.getElementById('stPlayed').textContent = s.played || 0;
+  document.getElementById('stWin').textContent = s.played ? Math.round((s.wins || 0) / s.played * 100) : 0;
+  document.getElementById('stStreak').textContent = s.streak || 0;
+  endModal.classList.remove('hidden');
+}
+
+function confetti() {
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement('div');
+    el.style.cssText = `position:fixed;width:8px;height:8px;border-radius:2px;z-index:40;left:${50+Math.random()*40-20}%;top:40%;background:hsl(${Math.random()*120+80},70%,60%);pointer-events:none`;
+    document.body.appendChild(el);
+    const dx = (Math.random()-0.5)*200;
+    const dy = 100+Math.random()*200;
+    el.animate([
+      {transform:'translate(0,0) rotate(0)',opacity:1},
+      {transform:`translate(${dx}px,${dy}px) rotate(360deg)`,opacity:0}
+    ],{duration:900+Math.random()*600,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => el.remove();
+  }
+}
+
+function newGame() {
+  endModal.classList.add('hidden');
+  pickWord();
+  row = 0; col = 0; done = false; revealing = false;
+  grid = Array.from({length:ROWS},()=>Array(COLS).fill(''));
+  buildBoard();
+  document.querySelectorAll('.key').forEach(k => {
+    k.classList.remove('correct','present','absent');
+    delete k.dataset.status;
+  });
+}
+
+document.getElementById('btnHelp').onclick = () => helpModal.classList.remove('hidden');
+document.getElementById('closeHelp').onclick = () => helpModal.classList.add('hidden');
+document.getElementById('btnAgain').onclick = newGame;
+helpModal.addEventListener('click', e => { if (e.target === helpModal) helpModal.classList.add('hidden'); });
+
+buildBoard();
+buildKeyboard();
+pickWord();
+})();
+</script>
+</body>
+</html>
