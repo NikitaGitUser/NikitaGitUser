@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="night">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
+        :root, [data-theme="night"] {
             --bg: #0b0f19;
             --bg-card: #121826;
             --bg-card-hover: #1a2234;
@@ -17,14 +17,33 @@
             --text-muted: #9aa3b2;
             --accent: #3b82f6;
             --accent-soft: rgba(59, 130, 246, 0.15);
-            --green: #22c55e;
-            --green-soft: rgba(34, 197, 94, 0.15);
             --purple: #a78bfa;
             --purple-soft: rgba(167, 139, 250, 0.15);
             --orange: #fb923c;
             --orange-soft: rgba(251, 146, 60, 0.15);
             --teal: #2dd4bf;
             --teal-soft: rgba(45, 212, 191, 0.15);
+            --toggle-bg: rgba(255,255,255,.1);
+            --title-grad: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+        }
+
+        [data-theme="day"] {
+            --bg: #e8eef7;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f4f7fc;
+            --border: rgba(15, 23, 42, 0.08);
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --accent: #2563eb;
+            --accent-soft: rgba(37, 99, 235, 0.12);
+            --purple: #7c3aed;
+            --purple-soft: rgba(124, 58, 237, 0.12);
+            --orange: #ea580c;
+            --orange-soft: rgba(234, 88, 12, 0.12);
+            --teal: #0d9488;
+            --teal-soft: rgba(13, 148, 136, 0.12);
+            --toggle-bg: rgba(15,23,42,.08);
+            --title-grad: linear-gradient(135deg, #1e3a8a 0%, #6366f1 100%);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -41,30 +60,16 @@
             padding: 40px 20px;
             position: relative;
             overflow-x: hidden;
+            transition: background .5s ease, color .4s ease;
         }
 
-        body::before {
-            content: '';
+        #sky {
             position: fixed;
-            top: -40%;
-            left: -20%;
-            width: 70%;
-            height: 70%;
-            background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%);
-            pointer-events: none;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             z-index: 0;
-        }
-
-        body::after {
-            content: '';
-            position: fixed;
-            bottom: -30%;
-            right: -15%;
-            width: 60%;
-            height: 60%;
-            background: radial-gradient(circle, rgba(167, 139, 250, 0.1) 0%, transparent 70%);
             pointer-events: none;
-            z-index: 0;
         }
 
         .container {
@@ -75,11 +80,17 @@
             text-align: center;
         }
 
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
         .logo {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            margin-bottom: 16px;
             font-size: 14px;
             font-weight: 500;
             color: var(--text-muted);
@@ -93,14 +104,41 @@
             background: var(--accent);
             border-radius: 50%;
             box-shadow: 0 0 12px var(--accent);
+            animation: pulse 2.4s ease-in-out infinite;
         }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: .7; }
+        }
+
+        .theme-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+            background: var(--toggle-bg);
+            color: var(--text);
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .25s, transform .15s;
+            backdrop-filter: blur(8px);
+        }
+
+        .theme-btn:hover { transform: translateY(-1px); }
+        .theme-btn:active { transform: scale(.97); }
+        .theme-btn .icon { font-size: 16px; line-height: 1; }
 
         h1 {
             font-size: clamp(2rem, 5vw, 3rem);
             font-weight: 700;
             letter-spacing: -0.03em;
             margin-bottom: 12px;
-            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            background: var(--title-grad);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -109,7 +147,7 @@
         .subtitle {
             font-size: 1.1rem;
             color: var(--text-muted);
-            margin-bottom: 56px;
+            margin-bottom: 48px;
             max-width: 480px;
             margin-left: auto;
             margin-right: auto;
@@ -134,13 +172,19 @@
             display: flex;
             flex-direction: column;
             min-height: 230px;
+            backdrop-filter: blur(10px);
         }
 
         .card:hover {
             background: var(--bg-card-hover);
             border-color: rgba(255, 255, 255, 0.14);
             transform: translateY(-4px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+        }
+
+        [data-theme="day"] .card:hover {
+            border-color: rgba(15, 23, 42, 0.12);
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.1);
         }
 
         .card-icon {
@@ -203,16 +247,24 @@
 
         @media (max-width: 600px) {
             body { padding: 32px 16px; }
-            .subtitle { margin-bottom: 40px; }
+            .subtitle { margin-bottom: 36px; }
             .card { padding: 28px 22px; min-height: auto; }
         }
     </style>
 </head>
 <body>
+    <canvas id="sky"></canvas>
+
     <div class="container">
-        <div class="logo">
-            <span class="logo-dot"></span>
-            Мои инструменты
+        <div class="top-bar">
+            <div class="logo">
+                <span class="logo-dot"></span>
+                Мои инструменты
+            </div>
+            <button class="theme-btn" id="themeBtn" type="button" aria-label="Сменить тему">
+                <span class="icon" id="themeIcon">🌙</span>
+                <span id="themeLabel">Ночь</span>
+            </button>
         </div>
 
         <h1>Что будем делать?</h1>
@@ -261,7 +313,7 @@
                     </svg>
                 </div>
                 <h2>Neon Drift</h2>
-                <p>Аркадная гонка: этапы, погода, ландшафты. И с телефона.</p>
+                <p>2D гонка: лавируй в трафике. Играется с телефона.</p>
                 <div class="card-footer">
                     Играть
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
@@ -278,7 +330,7 @@
                     </svg>
                 </div>
                 <h2>5 букв</h2>
-                <p>Словесная головоломка как Wordle. Слова про дом, дачу и семью.</p>
+                <p>Словесная головоломка как Wordle. Слова про дом и семью.</p>
                 <div class="card-footer">
                     Играть
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
@@ -290,5 +342,152 @@
             Сделано для удобства · 2026
         </footer>
     </div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const icon = document.getElementById('themeIcon');
+  const label = document.getElementById('themeLabel');
+  const canvas = document.getElementById('sky');
+  const ctx = canvas.getContext('2d');
+
+  let theme = localStorage.getItem('landing_theme') || 'night';
+  let W, H, dpr, stars = [], clouds = [], t = 0;
+
+  function applyTheme() {
+    root.setAttribute('data-theme', theme);
+    icon.textContent = theme === 'night' ? '🌙' : '☀️';
+    label.textContent = theme === 'night' ? 'Ночь' : 'День';
+    localStorage.setItem('landing_theme', theme);
+    seedSky();
+  }
+
+  btn.addEventListener('click', () => {
+    theme = theme === 'night' ? 'day' : 'night';
+    applyTheme();
+  });
+
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    seedSky();
+  }
+
+  function seedSky() {
+    stars = [];
+    clouds = [];
+    const n = theme === 'night' ? 80 : 12;
+    for (let i = 0; i < n; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H * 0.7,
+        r: Math.random() * 1.6 + 0.4,
+        a: Math.random(),
+        s: 0.5 + Math.random() * 1.5,
+      });
+    }
+    for (let i = 0; i < 6; i++) {
+      clouds.push({
+        x: Math.random() * W,
+        y: 40 + Math.random() * H * 0.35,
+        w: 80 + Math.random() * 120,
+        h: 28 + Math.random() * 24,
+        v: 8 + Math.random() * 14,
+      });
+    }
+  }
+
+  function draw() {
+    t += 0.016;
+    ctx.clearRect(0, 0, W, H);
+
+    if (theme === 'night') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#070b16');
+      g.addColorStop(0.55, '#0f172a');
+      g.addColorStop(1, '#0b0f19');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // nebula blobs
+      ctx.globalAlpha = 0.18;
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath();
+      ctx.arc(W * 0.2 + Math.sin(t * 0.2) * 20, H * 0.2, W * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#8b5cf6';
+      ctx.beginPath();
+      ctx.arc(W * 0.85 + Math.cos(t * 0.15) * 15, H * 0.75, W * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // stars
+      for (const s of stars) {
+        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.s + s.a * 10));
+        ctx.globalAlpha = tw;
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // moon
+      const mx = W * 0.82, my = H * 0.14;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.shadowColor = '#94a3b8';
+      ctx.shadowBlur = 24;
+      ctx.beginPath(); ctx.arc(mx, my, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#070b16';
+      ctx.beginPath(); ctx.arc(mx + 10, my - 6, 24, 0, Math.PI * 2); ctx.fill();
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#7dd3fc');
+      g.addColorStop(0.45, '#bfdbfe');
+      g.addColorStop(1, '#e8eef7');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // sun
+      const sx = W * 0.78, sy = H * 0.16;
+      const sg = ctx.createRadialGradient(sx, sy, 8, sx, sy, 70);
+      sg.addColorStop(0, '#fef08a');
+      sg.addColorStop(0.4, '#fde047');
+      sg.addColorStop(1, 'rgba(253,224,71,0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(sx, sy, 70, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(sx, sy, 26, 0, Math.PI * 2); ctx.fill();
+
+      // clouds
+      for (const c of clouds) {
+        c.x += c.v * 0.016;
+        if (c.x - c.w > W) c.x = -c.w;
+        ctx.fillStyle = 'rgba(255,255,255,.85)';
+        ctx.beginPath();
+        ctx.ellipse(c.x, c.y, c.w * 0.5, c.h * 0.55, 0, 0, Math.PI * 2);
+        ctx.ellipse(c.x - c.w * 0.28, c.y + 4, c.w * 0.28, c.h * 0.4, 0, 0, Math.PI * 2);
+        ctx.ellipse(c.x + c.w * 0.3, c.y + 6, c.w * 0.3, c.h * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  applyTheme();
+  requestAnimationFrame(draw);
+})();
+</script>
 </body>
 </html>
