@@ -23,6 +23,8 @@
             --orange-soft: rgba(251, 146, 60, 0.15);
             --teal: #2dd4bf;
             --teal-soft: rgba(45, 212, 191, 0.15);
+            --rose: #fb7185;
+            --rose-soft: rgba(251, 113, 133, 0.15);
             --toggle-bg: rgba(255,255,255,.1);
             --title-grad: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
         }
@@ -42,6 +44,8 @@
             --orange-soft: rgba(234, 88, 12, 0.12);
             --teal: #0d9488;
             --teal-soft: rgba(13, 148, 136, 0.12);
+            --rose: #e11d48;
+            --rose-soft: rgba(225, 29, 72, 0.12);
             --toggle-bg: rgba(15,23,42,.08);
             --title-grad: linear-gradient(135deg, #1e3a8a 0%, #6366f1 100%);
         }
@@ -63,48 +67,21 @@
             transition: background .5s ease, color .4s ease;
         }
 
-        #sky {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            pointer-events: none;
-        }
+        #sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
-        .container {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 980px;
-            text-align: center;
-        }
+        .container { position: relative; z-index: 1; width: 100%; max-width: 980px; text-align: center; }
 
-        .top-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 24px;
-        }
+        .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
 
         .logo {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--text-muted);
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
+            display: inline-flex; align-items: center; gap: 10px;
+            font-size: 14px; font-weight: 500; color: var(--text-muted);
+            letter-spacing: 0.04em; text-transform: uppercase;
         }
 
         .logo-dot {
-            width: 8px;
-            height: 8px;
-            background: var(--accent);
-            border-radius: 50%;
-            box-shadow: 0 0 12px var(--accent);
-            animation: pulse 2.4s ease-in-out infinite;
+            width: 8px; height: 8px; background: var(--accent); border-radius: 50%;
+            box-shadow: 0 0 12px var(--accent); animation: pulse 2.4s ease-in-out infinite;
         }
 
         @keyframes pulse {
@@ -113,142 +90,78 @@
         }
 
         .theme-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            border: 1px solid var(--border);
-            background: var(--toggle-bg);
-            color: var(--text);
-            border-radius: 999px;
-            padding: 8px 14px;
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background .25s, transform .15s;
+            display: inline-flex; align-items: center; gap: 8px;
+            border: 1px solid var(--border); background: var(--toggle-bg); color: var(--text);
+            border-radius: 999px; padding: 8px 14px; font-family: inherit; font-size: 13px;
+            font-weight: 600; cursor: pointer; transition: background .25s, transform .15s;
             backdrop-filter: blur(8px);
         }
 
         .theme-btn:hover { transform: translateY(-1px); }
         .theme-btn:active { transform: scale(.97); }
-        .theme-btn .icon { font-size: 16px; line-height: 1; }
 
         h1 {
-            font-size: clamp(2rem, 5vw, 3rem);
-            font-weight: 700;
-            letter-spacing: -0.03em;
-            margin-bottom: 12px;
-            background: var(--title-grad);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.03em;
+            margin-bottom: 12px; background: var(--title-grad);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         }
 
         .subtitle {
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            margin-bottom: 48px;
-            max-width: 480px;
-            margin-left: auto;
-            margin-right: auto;
-            line-height: 1.6;
+            font-size: 1.1rem; color: var(--text-muted); margin-bottom: 48px;
+            max-width: 480px; margin-left: auto; margin-right: auto; line-height: 1.6;
         }
 
         .cards {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
         }
 
         .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 32px 24px;
-            text-align: left;
-            text-decoration: none;
-            color: inherit;
-            transition: all 0.25s ease;
-            display: flex;
-            flex-direction: column;
-            min-height: 230px;
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px;
+            padding: 28px 22px; text-align: left; text-decoration: none; color: inherit;
+            transition: all 0.25s ease; display: flex; flex-direction: column; min-height: 210px;
             backdrop-filter: blur(10px);
         }
 
         .card:hover {
-            background: var(--bg-card-hover);
-            border-color: rgba(255, 255, 255, 0.14);
-            transform: translateY(-4px);
+            background: var(--bg-card-hover); transform: translateY(-4px);
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
         }
 
-        [data-theme="day"] .card:hover {
-            border-color: rgba(15, 23, 42, 0.12);
-            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.1);
-        }
-
         .card-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 20px;
+            width: 48px; height: 48px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center; margin-bottom: 18px;
         }
 
         .card-notes .card-icon { background: var(--accent-soft); color: var(--accent); }
         .card-calc .card-icon { background: var(--purple-soft); color: var(--purple); }
         .card-race .card-icon { background: var(--orange-soft); color: var(--orange); }
         .card-words .card-icon { background: var(--teal-soft); color: var(--teal); }
+        .card-news .card-icon { background: var(--rose-soft); color: var(--rose); }
 
-        .card h2 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin-bottom: 10px;
-            letter-spacing: -0.02em;
-        }
-
-        .card p {
-            font-size: 0.92rem;
-            color: var(--text-muted);
-            line-height: 1.55;
-            flex-grow: 1;
-        }
+        .card h2 { font-size: 1.15rem; font-weight: 600; margin-bottom: 8px; }
+        .card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; flex-grow: 1; }
 
         .card-footer {
-            margin-top: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.9rem;
-            font-weight: 500;
+            margin-top: 18px; display: flex; align-items: center; gap: 8px;
+            font-size: 0.88rem; font-weight: 500;
         }
 
         .card-notes .card-footer { color: var(--accent); }
         .card-calc .card-footer { color: var(--purple); }
         .card-race .card-footer { color: var(--orange); }
         .card-words .card-footer { color: var(--teal); }
+        .card-news .card-footer { color: var(--rose); }
 
-        .card-footer svg {
-            width: 16px;
-            height: 16px;
-            transition: transform 0.2s ease;
-        }
-
+        .card-footer svg { width: 16px; height: 16px; transition: transform 0.2s ease; }
         .card:hover .card-footer svg { transform: translateX(4px); }
 
-        footer {
-            margin-top: 64px;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            opacity: 0.7;
-        }
+        footer { margin-top: 64px; font-size: 0.85rem; color: var(--text-muted); opacity: 0.7; }
 
         @media (max-width: 600px) {
             body { padding: 32px 16px; }
-            .subtitle { margin-bottom: 36px; }
-            .card { padding: 28px 22px; min-height: auto; }
+            .card { padding: 24px 20px; min-height: auto; }
         }
     </style>
 </head>
@@ -273,74 +186,51 @@
         <div class="cards">
             <a href="note.php" class="card card-notes">
                 <div class="card-icon">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                        <line x1="16" y1="17" x2="8" y2="17"></line>
-                    </svg>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                 </div>
                 <h2>Записная книжка</h2>
-                <p>Заметки, категории, теги и быстрый поиск.</p>
-                <div class="card-footer">
-                    Открыть
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                </div>
+                <p>Заметки, категории, теги и поиск.</p>
+                <div class="card-footer">Открыть <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div>
             </a>
 
             <a href="deposit_calc.html" class="card card-calc">
                 <div class="card-icon">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="4" y="2" width="16" height="20" rx="2"></rect>
-                        <line x1="8" y1="6" x2="16" y2="6"></line>
-                        <line x1="16" y1="14" x2="16" y2="18"></line>
-                    </svg>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line></svg>
                 </div>
                 <h2>Калькулятор вкладов</h2>
-                <p>Доходность депозита с капитализацией и пополнениями.</p>
-                <div class="card-footer">
-                    Открыть
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                </div>
+                <p>Доходность депозита с капитализацией.</p>
+                <div class="card-footer">Открыть <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div>
             </a>
 
             <a href="race/index.html" class="card card-race">
                 <div class="card-icon">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 17h14v-5l-2-4H7l-2 4v5z"></path>
-                        <circle cx="7.5" cy="17.5" r="1.5"></circle>
-                        <circle cx="16.5" cy="17.5" r="1.5"></circle>
-                    </svg>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-4H7l-2 4v5z"></path><circle cx="7.5" cy="17.5" r="1.5"></circle><circle cx="16.5" cy="17.5" r="1.5"></circle></svg>
                 </div>
                 <h2>Neon Drift</h2>
-                <p>2D гонка: лавируй в трафике. Играется с телефона.</p>
-                <div class="card-footer">
-                    Играть
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                </div>
+                <p>2D гонка в трафике. С телефона тоже.</p>
+                <div class="card-footer">Играть <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div>
             </a>
 
             <a href="words/index.html" class="card card-words">
                 <div class="card-icon">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                    </svg>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
                 </div>
                 <h2>5 букв</h2>
-                <p>Словесная головоломка как Wordle. Слова про дом и семью.</p>
-                <div class="card-footer">
-                    Играть
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                <p>Wordle на русском. Дом, дача, семья.</p>
+                <div class="card-footer">Играть <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div>
+            </a>
+
+            <a href="news/index.html" class="card card-news">
+                <div class="card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><path d="M18 14h-8"></path><path d="M15 18h-5"></path><path d="M10 6h8v4h-8V6Z"></path></svg>
                 </div>
+                <h2>Новости</h2>
+                <p>Мир, технологии, кино, музыка и смешное.</p>
+                <div class="card-footer">Читать <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div>
             </a>
         </div>
 
-        <footer>
-            Сделано для удобства · 2026
-        </footer>
+        <footer>Сделано для удобства · 2026</footer>
     </div>
 
 <script>
@@ -351,7 +241,6 @@
   const label = document.getElementById('themeLabel');
   const canvas = document.getElementById('sky');
   const ctx = canvas.getContext('2d');
-
   let theme = localStorage.getItem('landing_theme') || 'night';
   let W, H, dpr, stars = [], clouds = [], t = 0;
 
@@ -362,131 +251,67 @@
     localStorage.setItem('landing_theme', theme);
     seedSky();
   }
-
-  btn.addEventListener('click', () => {
-    theme = theme === 'night' ? 'day' : 'night';
-    applyTheme();
-  });
+  btn.addEventListener('click', () => { theme = theme === 'night' ? 'day' : 'night'; applyTheme(); });
 
   function resize() {
     dpr = Math.min(devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    canvas.style.width = W + 'px';
-    canvas.style.height = H + 'px';
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     seedSky();
   }
 
   function seedSky() {
-    stars = [];
-    clouds = [];
+    stars = []; clouds = [];
     const n = theme === 'night' ? 80 : 12;
-    for (let i = 0; i < n; i++) {
-      stars.push({
-        x: Math.random() * W,
-        y: Math.random() * H * 0.7,
-        r: Math.random() * 1.6 + 0.4,
-        a: Math.random(),
-        s: 0.5 + Math.random() * 1.5,
-      });
-    }
-    for (let i = 0; i < 6; i++) {
-      clouds.push({
-        x: Math.random() * W,
-        y: 40 + Math.random() * H * 0.35,
-        w: 80 + Math.random() * 120,
-        h: 28 + Math.random() * 24,
-        v: 8 + Math.random() * 14,
-      });
-    }
+    for (let i = 0; i < n; i++) stars.push({ x: Math.random()*W, y: Math.random()*H*0.7, r: Math.random()*1.6+0.4, a: Math.random(), s: 0.5+Math.random()*1.5 });
+    for (let i = 0; i < 6; i++) clouds.push({ x: Math.random()*W, y: 40+Math.random()*H*0.35, w: 80+Math.random()*120, h: 28+Math.random()*24, v: 8+Math.random()*14 });
   }
 
   function draw() {
-    t += 0.016;
-    ctx.clearRect(0, 0, W, H);
-
+    t += 0.016; ctx.clearRect(0,0,W,H);
     if (theme === 'night') {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#070b16');
-      g.addColorStop(0.55, '#0f172a');
-      g.addColorStop(1, '#0b0f19');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-
-      // nebula blobs
-      ctx.globalAlpha = 0.18;
-      ctx.fillStyle = '#3b82f6';
-      ctx.beginPath();
-      ctx.arc(W * 0.2 + Math.sin(t * 0.2) * 20, H * 0.2, W * 0.28, 0, Math.PI * 2);
-      ctx.fill();
+      const g = ctx.createLinearGradient(0,0,0,H);
+      g.addColorStop(0,'#070b16'); g.addColorStop(0.55,'#0f172a'); g.addColorStop(1,'#0b0f19');
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+      ctx.globalAlpha = 0.18; ctx.fillStyle = '#3b82f6';
+      ctx.beginPath(); ctx.arc(W*0.2+Math.sin(t*0.2)*20, H*0.2, W*0.28, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = '#8b5cf6';
-      ctx.beginPath();
-      ctx.arc(W * 0.85 + Math.cos(t * 0.15) * 15, H * 0.75, W * 0.25, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(W*0.85+Math.cos(t*0.15)*15, H*0.75, W*0.25, 0, Math.PI*2); ctx.fill();
       ctx.globalAlpha = 1;
-
-      // stars
       for (const s of stars) {
-        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.s + s.a * 10));
-        ctx.globalAlpha = tw;
-        ctx.fillStyle = '#fff';
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = 0.35 + 0.65*(0.5+0.5*Math.sin(t*s.s+s.a*10));
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
       }
       ctx.globalAlpha = 1;
-
-      // moon
-      const mx = W * 0.82, my = H * 0.14;
-      ctx.fillStyle = '#e2e8f0';
-      ctx.shadowColor = '#94a3b8';
-      ctx.shadowBlur = 24;
-      ctx.beginPath(); ctx.arc(mx, my, 28, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = '#070b16';
-      ctx.beginPath(); ctx.arc(mx + 10, my - 6, 24, 0, Math.PI * 2); ctx.fill();
+      const mx = W*0.82, my = H*0.14;
+      ctx.fillStyle = '#e2e8f0'; ctx.shadowColor = '#94a3b8'; ctx.shadowBlur = 24;
+      ctx.beginPath(); ctx.arc(mx,my,28,0,Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = '#070b16'; ctx.beginPath(); ctx.arc(mx+10,my-6,24,0,Math.PI*2); ctx.fill();
     } else {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#7dd3fc');
-      g.addColorStop(0.45, '#bfdbfe');
-      g.addColorStop(1, '#e8eef7');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-
-      // sun
-      const sx = W * 0.78, sy = H * 0.16;
-      const sg = ctx.createRadialGradient(sx, sy, 8, sx, sy, 70);
-      sg.addColorStop(0, '#fef08a');
-      sg.addColorStop(0.4, '#fde047');
-      sg.addColorStop(1, 'rgba(253,224,71,0)');
-      ctx.fillStyle = sg;
-      ctx.beginPath(); ctx.arc(sx, sy, 70, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath(); ctx.arc(sx, sy, 26, 0, Math.PI * 2); ctx.fill();
-
-      // clouds
+      const g = ctx.createLinearGradient(0,0,0,H);
+      g.addColorStop(0,'#7dd3fc'); g.addColorStop(0.45,'#bfdbfe'); g.addColorStop(1,'#e8eef7');
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+      const sx = W*0.78, sy = H*0.16;
+      const sg = ctx.createRadialGradient(sx,sy,8,sx,sy,70);
+      sg.addColorStop(0,'#fef08a'); sg.addColorStop(0.4,'#fde047'); sg.addColorStop(1,'rgba(253,224,71,0)');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx,sy,70,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(sx,sy,26,0,Math.PI*2); ctx.fill();
       for (const c of clouds) {
-        c.x += c.v * 0.016;
-        if (c.x - c.w > W) c.x = -c.w;
+        c.x += c.v*0.016; if (c.x-c.w>W) c.x = -c.w;
         ctx.fillStyle = 'rgba(255,255,255,.85)';
         ctx.beginPath();
-        ctx.ellipse(c.x, c.y, c.w * 0.5, c.h * 0.55, 0, 0, Math.PI * 2);
-        ctx.ellipse(c.x - c.w * 0.28, c.y + 4, c.w * 0.28, c.h * 0.4, 0, 0, Math.PI * 2);
-        ctx.ellipse(c.x + c.w * 0.3, c.y + 6, c.w * 0.3, c.h * 0.42, 0, 0, Math.PI * 2);
+        ctx.ellipse(c.x,c.y,c.w*0.5,c.h*0.55,0,0,Math.PI*2);
+        ctx.ellipse(c.x-c.w*0.28,c.y+4,c.w*0.28,c.h*0.4,0,0,Math.PI*2);
+        ctx.ellipse(c.x+c.w*0.3,c.y+6,c.w*0.3,c.h*0.42,0,0,Math.PI*2);
         ctx.fill();
       }
     }
-
     requestAnimationFrame(draw);
   }
-
   window.addEventListener('resize', resize);
-  resize();
-  applyTheme();
-  requestAnimationFrame(draw);
+  resize(); applyTheme(); requestAnimationFrame(draw);
 })();
 </script>
 </body>
