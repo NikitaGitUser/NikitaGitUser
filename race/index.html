@@ -70,11 +70,11 @@ let speed = 260, baseSpeed = 260, dist = 0, laneCooldown = 0, spawnTimer = 1.2, 
 let player = null, traffic = [], coins = [], particles = [], keys = {left:false,right:false};
 let roadMarks = [], roadside = [], clock = new THREE.Clock();
 
-const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+const renderer = new THREE.WebGLRenderer({antialias:false, alpha:false, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
 renderer.setSize(W,H);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// Динамические тени на множестве машин сильно нагружают GPU.
+renderer.shadowMap.enabled = false;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.25;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -120,6 +120,42 @@ for(const x of [-ROAD_W/2+.09,ROAD_W/2-.09]){
   line.rotation.x=-Math.PI/2; line.position.set(x,-.16,-22); scene.add(line);
 }
 
+// Один общий полупрозрачный градиентный конус фар вместо тяжёлых SpotLight и геометрических конусов.
+const headlightBeamMaterial = new THREE.ShaderMaterial({
+  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
+  uniforms:{ beamColor:{value:new THREE.Color(0xffedc2)}, beamOpacity:{value:.34} },
+  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader:`
+    varying vec2 vUv; uniform vec3 beamColor; uniform float beamOpacity;
+    void main(){
+      float y=clamp(vUv.y,0.0,1.0); float x=abs(vUv.x-.5)*2.0;
+      float halfWidth=mix(.025,.98,pow(y,.82));
+      float edge=1.0-smoothstep(halfWidth-.035,halfWidth+.025,x);
+      float radial=1.0-smoothstep(0.0,1.0,x/max(halfWidth,.001));
+      float fadeIn=smoothstep(0.0,.10,y); float fadeOut=1.0-smoothstep(.72,1.0,y);
+      float alpha=edge*(.24+.76*radial)*fadeIn*fadeOut*beamOpacity;
+      gl_FragColor=vec4(beamColor,alpha);
+    }`
+});
+const headlightBeamGeometry = new THREE.PlaneGeometry(1,1);
+function addSoftBeam(parent,x,y,z,width,length,opacity=1){
+  const beam=new THREE.Mesh(headlightBeamGeometry,headlightBeamMaterial);
+  beam.rotation.x=-Math.PI/2; beam.position.set(x,y,z-length*.5);
+  beam.scale.set(width,length,1); beam.renderOrder=2; beam.material= headlightBeamMaterial;
+  beam.userData.beamOpacity=opacity; parent.add(beam); return beam;
+}
+function addLamp(parent,x,y,z,color=0xfff4d6){
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),new THREE.MeshBasicMaterial({color}));
+  lamp.position.set(x,y,z); parent.add(lamp); return lamp;
+}
+function disposeVehicle(group){
+  if(!group)return;
+  group.traverse(o=>{ if(o.isMesh){ if(o.geometry && o.geometry!==headlightBeamGeometry)o.geometry.dispose();
+    if(o.material && o.material!==headlightBeamMaterial){ if(Array.isArray(o.material))o.material.forEach(m=>m.dispose()); else o.material.dispose(); }
+  }});
+  scene.remove(group);
+}
+
 function laneX(lane){ return -ROAD_W/2 + LANE_W*(lane+.5); }
 function roundedBox(w,h,d,r,material){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
@@ -128,9 +164,7 @@ function roundedBox(w,h,d,r,material){
 function addGlow(parent,x,y,z,color,size){
   const glow=new THREE.Mesh(new THREE.SphereGeometry(size,12,10),new THREE.MeshBasicMaterial({color}));
   glow.position.set(x,y,z); parent.add(glow);
-  const light=new THREE.PointLight(color,2.1,7,2);
-  light.position.set(x,y,z-.1); parent.add(light);
-  return {glow,light};
+  return {glow};
 }
 function addHeadlights(parent, width, length, color=0xfff0b0, power=16){
   for(const side of [-1,1]){
@@ -147,65 +181,79 @@ function addHeadlights(parent, width, length, color=0xfff0b0, power=16){
 }
 function createCar(color=0x2563eb, isPlayer=false, kind='car'){
   const group=new THREE.Group();
-  const width=kind==='moto'?.76:1.45, length=kind==='moto'?2.15:3.25;
+  const specs={
+    car:{w:1.55,l:3.65,h:.62}, suv:{w:1.72,l:3.9,h:.78}, moto:{w:.82,l:2.25,h:.0},
+    bus:{w:2.25,l:7.1,h:1.35}, truck:{w:2.35,l:7.8,h:1.25}, police:{w:1.62,l:3.8,h:.68}, fire:{w:2.25,l:6.1,h:1.05}
+  };
+  const spec=specs[kind]||specs.car, width=spec.w, length=spec.l;
+  const paint=mat(color,.27,.52,isPlayer?0x063b70:0x000000,isPlayer?.18:0);
+  const glass=mat(0x102b42,.16,.58,0x0c4a6e,.15);
+  const rubber=mat(0x080d15,.94,.04), chrome=mat(0x9ca3af,.24,.82);
+  const black=mat(0x111827,.72,.15);
   if(kind==='moto'){
-    const tireMat=mat(0x080d15,.95), chrome=mat(0x9ca3af,.28,.8), body=mat(color,.28,.55, color,.18);
-    // Два больших колеса и яркая рама делают мотоцикл хорошо различимым сверху.
-    for(const z of [-.78,.78]){
-      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.19,20),tireMat);
-      wheel.rotation.z=Math.PI/2; wheel.position.set(0,.34,z); wheel.castShadow=true; group.add(wheel);
-      const hub=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.205,16),chrome);
-      hub.rotation.z=Math.PI/2; hub.position.set(0,.34,z); group.add(hub);
+    for(const z of [-.79,.79]){
+      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.2,16),rubber); wheel.rotation.z=Math.PI/2; wheel.position.set(0,.34,z); group.add(wheel);
+      const hub=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.21,12),chrome); hub.rotation.z=Math.PI/2; hub.position.set(0,.34,z); group.add(hub);
     }
-    const frame=roundedBox(.25,.22,1.15,.06,chrome); frame.position.set(0,.62,0); group.add(frame);
-    const tank=new THREE.Mesh(new THREE.SphereGeometry(.39,18,14),body);
-    tank.scale.set(.82,.72,1.05); tank.position.set(0,.87,-.08); group.add(tank);
-    const seat=roundedBox(.43,.17,.72,.08,mat(0x111827,.8)); seat.position.set(0,.91,.48); group.add(seat);
-    const tail=roundedBox(.34,.22,.38,.07,mat(0xf97316,.3,.3,0x7c2d12,.6)); tail.position.set(0,.78,.91); group.add(tail);
-    // Водитель: шлем, корпус и руки.
-    const rider= new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),mat(0x1e293b,.5,.25));
-    rider.scale.set(.82,1.05,.95); rider.position.set(0,1.18,.35); rider.castShadow=true; group.add(rider);
-    const helmet=new THREE.Mesh(new THREE.SphereGeometry(.23,18,14),mat(0xfacc15,.25,.35,0x854d0e,.4));
-    helmet.position.set(0,1.48,-.17); group.add(helmet);
-    const visor=roundedBox(.29,.11,.08,.04,mat(0x071827,.18,.6)); visor.position.set(0,1.49,-.36); group.add(visor);
-    const fork=roundedBox(.11,.12,.72,.03,chrome); fork.position.set(0,.62,-.57); fork.rotation.x=-.25; group.add(fork);
-    const handle=roundedBox(1.0,.08,.12,.04,chrome); handle.position.set(0,1.12,-.55); group.add(handle);
-    const fairing=roundedBox(.56,.38,.34,.12,body); fairing.position.set(0,.91,-.61); group.add(fairing);
-    const lamp=addGlow(group,0,1.03,-.83,0xfff2bd,.14);
-    const beam=new THREE.Mesh(new THREE.ConeGeometry(.8,6,24,1,true),new THREE.MeshBasicMaterial({color:0xffedaa,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}));
-    beam.rotation.x=-Math.PI/2; beam.position.set(0,.07,-3.75); group.add(beam);
-    const spot=new THREE.SpotLight(0xffedbd,24,17,Math.PI/6,.5,1.2);
-    spot.position.set(0,1.05,-.8); const target=new THREE.Object3D(); target.position.set(0,.02,-9); group.add(target,spot); spot.target=target;
-    group.userData={width,length,kind,lights:[spot],glows:[lamp],beam};
+    const frame=roundedBox(.22,.2,1.18,.05,chrome); frame.position.set(0,.62,0); group.add(frame);
+    const tank=new THREE.Mesh(new THREE.SphereGeometry(.4,14,12),paint); tank.scale.set(.82,.72,1.1); tank.position.set(0,.88,-.08); group.add(tank);
+    const seat=roundedBox(.4,.16,.72,.07,black); seat.position.set(0,.91,.49); group.add(seat);
+    const rider=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),mat(0x1e293b,.5,.2)); rider.scale.set(.85,1.05,.95); rider.position.set(0,1.17,.35); group.add(rider);
+    const helmet=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),mat(0xfacc15,.22,.35,0x854d0e,.25)); helmet.position.set(0,1.48,-.17); group.add(helmet);
+    const fairing=roundedBox(.56,.38,.38,.13,paint); fairing.position.set(0,.91,-.62); group.add(fairing);
+    addLamp(group,0,1.03,-.84); addSoftBeam(group,0,.045,-.88,1.9,7.8,.9);
   }else{
-    const bodyMat=mat(color,.28,.48,isPlayer?0x075985:0x000000,isPlayer?.22:0);
-    const body=roundedBox(width,.68,length,.15,bodyMat); body.position.y=.57; group.add(body);
-    const hood=roundedBox(width*.88,.16,length*.28,.08,mat(isPlayer?0x60a5fa:color,.3,.35)); hood.position.set(0,.91,-length*.32); group.add(hood);
-    const cabin=roundedBox(width*.76,.52,length*.42,.12,mat(0x0b1c31,.18,.42,0x0c4a6e,.22)); cabin.position.set(0,1.02,.02); group.add(cabin);
-    const windshield=roundedBox(width*.68,.035,.28,.02,mat(0x7dd3fc,.16,.6,0x0ea5e9,.22)); windshield.position.set(0,1.3,-.25); group.add(windshield);
-    const wheelsMat=mat(0x080d15,.9);
-    for(const sx of [-1,1]) for(const z of [-length*.31,length*.31]){
-      const wheel=roundedBox(.18,.48,.68,.07,wheelsMat); wheel.position.set(sx*(width*.49),.42,z); group.add(wheel);
+    const isLarge=['bus','truck','fire'].includes(kind);
+    const bodyH=kind==='bus'?1.25:kind==='truck'?1.0:kind==='fire'?.95:.56;
+    const bodyY=kind==='bus'?1.05:kind==='truck'?.9:kind==='fire'?.85:.57;
+    // Нижняя часть кузова и плавно сужающийся капот создают силуэт современных автомобилей.
+    const base=roundedBox(width,bodyH,length,.18,paint); base.position.y=bodyY; group.add(base);
+    if(kind==='bus'){
+      const cabin=roundedBox(width*.92,1.2,length*.78,.12,mat(0xdbeafe,.3,.2)); cabin.position.set(0,1.78,.05); group.add(cabin);
+      const windows=roundedBox(width*.935,.72,length*.73,.07,glass); windows.position.set(0,1.88,.05); group.add(windows);
+      for(let z=-2.7;z<3;z+=.85){const seam=roundedBox(width*.95,.025,.035,.01,chrome);seam.position.set(0,1.45,z);group.add(seam);}
+      const front=roundedBox(width*.9,.18,.16,.04,mat(0xf8fafc));front.position.set(0,1.38,-length*.48);group.add(front);
+    }else if(kind==='truck'){
+      const cab=roundedBox(width*.94,1.12,2.25,.16,paint); cab.position.set(0,1.24,-2.35); group.add(cab);
+      const windshield=roundedBox(width*.82,.48,.08,.04,glass); windshield.position.set(0,1.66,-3.49); group.add(windshield);
+      const sideWindow=roundedBox(.035,.48,1.05,.02,glass); for(const side of [-1,1]){const win=sideWindow.clone();win.position.set(side*width*.475,1.66,-2.25);group.add(win);}
+      const cargo=roundedBox(width*.96,1.85,4.35,.08,mat(0xcbd5e1,.5,.22)); cargo.position.set(0,1.48,1.1); group.add(cargo);
+      for(let z=-.85;z<3.1;z+=.8){const rib=roundedBox(width*.98,1.86,.035,.01,mat(0x94a3b8,.55,.3));rib.position.set(0,1.48,z);group.add(rib);}
+    }else if(kind==='fire'){
+      const cab=roundedBox(width*.94,1.05,2.3,.14,paint);cab.position.set(0,1.45,-1.7);group.add(cab);
+      const windshield=roundedBox(width*.82,.48,.08,.04,glass);windshield.position.set(0,1.84,-2.86);group.add(windshield);
+      const tank=roundedBox(width*.92,1.2,2.6,.15,mat(0xdc2626,.35,.32));tank.position.set(0,1.55,1.2);group.add(tank);
+      const stripe=roundedBox(width*.94,.13,5.0,.02,mat(0xfacc15,.35,.25));stripe.position.set(0,1.18,.45);group.add(stripe);
+    }else{
+      const cabin=roundedBox(width*.82,.58,length*.43,.16,glass);cabin.position.set(0,1.03,.03);group.add(cabin);
+      const hood=roundedBox(width*.88,.18,length*.28,.1,mat(color,.3,.48));hood.position.set(0,.91,-length*.32);group.add(hood);
+      const windshield=roundedBox(width*.73,.045,.34,.02,mat(0x7dd3fc,.13,.65,0x0ea5e9,.15));windshield.position.set(0,1.34,-.43);group.add(windshield);
+      // Светлая нижняя решётка и тонкая LED-полоска.
+      const grille=roundedBox(width*.48,.12,.045,.025,black);grille.position.set(0,.48,-length*.5);group.add(grille);
+      const led=new THREE.Mesh(new THREE.BoxGeometry(width*.72,.055,.045),new THREE.MeshBasicMaterial({color:0xe0f2fe}));led.position.set(0,.68,-length*.5-.015);group.add(led);
     }
-    for(const sx of [-1,1]){
-      const lamp=addGlow(group,sx*width*.31,.66,-length*.49,0xfff0b5,.12);
-      const spot=new THREE.SpotLight(0xffedbd,isPlayer?27:13,20,Math.PI/6,.58,1.2);
-      spot.position.set(sx*width*.31,.68,-length*.48);
-      const target=new THREE.Object3D(); target.position.set(sx*.5,.02,-length*.49-10);
-      group.add(target,spot); spot.target=target;
-      const beam=new THREE.Mesh(new THREE.ConeGeometry(.78,7,20,1,true),new THREE.MeshBasicMaterial({color:0xffe8a1,transparent:true,opacity:.095,depthWrite:false,side:THREE.DoubleSide}));
-      beam.rotation.x=-Math.PI/2; beam.position.set(sx*width*.31,.03,-length*.49-3.8); group.add(beam);
+    // Колёса с металлическими дисками.
+    const wheelZ=kind==='bus'?[-2.65,-.95,2.65]:kind==='truck'?[-2.8,-1.3,2.45,3.0]:kind==='fire'?[-2.0,2.0]:[-length*.32,length*.32];
+    for(const side of [-1,1])for(const z of wheelZ){
+      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(isLarge?.43:.34,isLarge?.43:.34,.2,16),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(side*(width*.49),isLarge?.48:.39,z);group.add(wheel);
+      const hub=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.215,12),chrome);hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);group.add(hub);
     }
-    for(const sx of [-1,1]){
-      const tail=new THREE.Mesh(new THREE.BoxGeometry(.24,.13,.06),new THREE.MeshBasicMaterial({color:0xff243f}));
-      tail.position.set(sx*width*.31,.66,length*.49); group.add(tail);
-      const glow=new THREE.PointLight(0xff163d,1.5,3); glow.position.copy(tail.position); group.add(glow);
+    const lampY=kind==='bus'?1.1:kind==='truck'?1.0:kind==='fire'?1.0:.68;
+    for(const side of [-1,1]){addLamp(group,side*width*.31,lampY,-length*.49);addSoftBeam(group,side*width*.25,.035,-length*.49,kind==='bus'?2.0:1.55,kind==='bus'?9:8,.85);}
+    // Задние фонари.
+    for(const side of [-1,1]){const tail=new THREE.Mesh(new THREE.BoxGeometry(.22,.14,.055),new THREE.MeshBasicMaterial({color:0xff243f}));tail.position.set(side*width*.34,.68,length*.5);group.add(tail);}
+    if(kind==='police'||kind==='fire'){
+      const bar=roundedBox(width*.58,.13,.32,.05,mat(0x111827,.25,.5));bar.position.set(0,1.47,-.05);group.add(bar);
+      for(const side of [-1,1]){const beacon=new THREE.Mesh(new THREE.BoxGeometry(.25,.18,.28),new THREE.MeshBasicMaterial({color:kind==='fire'?0x2563eb:(side<0?0x2563eb:0xef4444)}));beacon.position.set(side*.28,1.61,-.05);group.add(beacon);}
+      if(kind==='police'){
+        const stripe=roundedBox(width*1.005,.19,length*.48,.02,mat(0x1d4ed8,.4,.25));stripe.position.set(0,.82,.22);group.add(stripe);
+        const textPanel=roundedBox(.06,.17,.85,.02,mat(0xffffff));textPanel.position.set(width*.505,.84,.2);group.add(textPanel);
+      }
     }
-    group.userData={width,length,kind,lights:[]};
   }
-  group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-  scene.add(group);
-  return group;
+  group.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
+  group.userData={width,length,kind};
+  scene.add(group);return group;
 }
 
 function createRoadside(){
@@ -222,9 +270,9 @@ function createRoadside(){
       const pole=new THREE.Group();
       const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,3.6,8),mat(0x334155,.4,.7)); stem.position.y=1.8; pole.add(stem);
       const arm=roundedBox(.8,.07,.07,.02,mat(0x475569)); arm.position.set(-side*.35,3.45,0); pole.add(arm);
-      const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),new THREE.MeshBasicMaterial({color:0xffe7a3}));
+      const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:0xffe7a3}));
       bulb.position.set(-side*.7,3.38,0); pole.add(bulb);
-      const lamp=new THREE.PointLight(0xffd98a,2.4,11); lamp.position.copy(bulb.position); pole.add(lamp);
+      // Светильник остаётся ярким за счёт emissive-материала без дорогого PointLight.
       pole.position.set(side*(ROAD_W/2+1.6),0,z); scene.add(pole); roadside.push({group:pole,speed:1});
     }
   }
@@ -242,21 +290,24 @@ function addCoin(lane){
   coins.push({lane,group,z:-48,rot:0});
 }
 function spawnCar(){
-  const near=traffic.filter(t=>t.z < -32);
-  if(near.length>=2)return;
+  const far=traffic.filter(t=>t.z < -32);
+  if(far.length>=2)return;
   const free=[];
   for(let i=0;i<LANES;i++) if(!traffic.some(t=>t.lane===i&&t.z < -25))free.push(i);
   if(!free.length)return;
   const lane=free[Math.floor(Math.random()*free.length)];
-  const types=[
-    {kind:'car',color:0x64748b},{kind:'car',color:0xef4444},{kind:'car',color:0x94a3b8},
-    {kind:'car',color:0xeab308},{kind:'car',color:0x1d4ed8},{kind:'moto',color:0x22d3ee},
-    {kind:'moto',color:0xf97316},{kind:'moto',color:0xa3e635}
-  ];
-  const type=types[Math.floor(Math.random()*types.length)];
+  const roll=Math.random();
+  let type;
+  if(roll<.42)type={kind:'car',color:[0x64748b,0xef4444,0x94a3b8,0xeab308,0x1d4ed8,0x0f766e][Math.floor(Math.random()*6)]};
+  else if(roll<.58)type={kind:'suv',color:[0x334155,0x475569,0x0f766e][Math.floor(Math.random()*3)]};
+  else if(roll<.72)type={kind:'moto',color:[0x22d3ee,0xf97316,0xa3e635][Math.floor(Math.random()*3)]};
+  else if(roll<.82)type={kind:'bus',color:0xe2e8f0};
+  else if(roll<.91)type={kind:'truck',color:[0x94a3b8,0xf8fafc,0x2563eb][Math.floor(Math.random()*3)]};
+  else if(roll<.96)type={kind:'police',color:0xf8fafc};
+  else type={kind:'fire',color:0xdc2626};
   const group=createCar(type.color,false,type.kind);
-  group.position.set(laneX(lane),0,-52-Math.random()*8);
-  traffic.push({lane,group,z:group.position.z,kind:type.kind,speed:30+Math.random()*50});
+  const z=-57-Math.random()*8;group.position.set(laneX(lane),0,z);
+  traffic.push({lane,group,z,kind:type.kind,speed:type.kind==='moto'?42+Math.random()*40:24+Math.random()*48});
 }
 function burst(x,z,color,count=14){
   for(let i=0;i<count;i++){
@@ -266,8 +317,8 @@ function burst(x,z,color,count=14){
   }
 }
 function reset(){
-  if(player)scene.remove(player);
-  traffic.forEach(t=>scene.remove(t.group)); coins.forEach(c=>scene.remove(c.group));
+  if(player)disposeVehicle(player.group);
+  traffic.forEach(t=>disposeVehicle(t.group)); coins.forEach(c=>scene.remove(c.group));
   particles.forEach(p=>scene.remove(p.mesh));
   traffic=[];coins=[];particles=[];
   score=0;speed=260;baseSpeed=260;dist=0;laneCooldown=0;spawnTimer=1.2;invuln=0;
@@ -306,7 +357,7 @@ function update(dt){
       t.z+=(speed-t.speed)*dt*.035;t.group.position.z=t.z;
       if(t.kind==='moto')t.group.rotation.z=Math.sin(dist*.012+t.lane)*.035;
     }
-    traffic=traffic.filter(t=>{if(t.z>25){scene.remove(t.group);return false;}return true;});
+    traffic=traffic.filter(t=>{if(t.z>25){disposeVehicle(t.group);return false;}return true;});
     for(const c of coins){c.z+=speed*dt*.035;c.group.position.z=c.z;c.rot+=dt*3;c.group.rotation.y=c.rot;}
     coins=coins.filter(c=>{if(c.z>24){scene.remove(c.group);return false;}return true;});
     for(const r of roadside){r.group.position.z+=speed*dt*.035*r.speed;if(r.group.position.z>25)r.group.position.z=-75-Math.random()*10;}
@@ -316,8 +367,9 @@ function update(dt){
       for(const t of traffic){
         const dx=Math.abs(t.group.position.x-player.x);
         const dz=Math.abs(t.z-8.5);
-        const hitWidth=t.kind==='moto'?.72:1.25;
-        if(dx<(hitWidth+1.05)*.43&&dz<(t.kind==='moto'?1.35:2.1)){die();break;}
+        const otherWidth=t.group.userData.width || (t.kind==='moto'?.82:1.55);
+        const otherLength=t.group.userData.length || (t.kind==='moto'?2.25:3.65);
+        if(dx<(otherWidth+1.55)*.43 && dz<(otherLength+3.65)*.43){die();break;}
       }
     }
     for(let i=coins.length-1;i>=0;i--){
